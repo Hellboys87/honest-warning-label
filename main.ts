@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // The entry: one honest warning label for humans.
@@ -16,8 +16,11 @@ if (!ENTRY || ENTRY.trim().length === 0) {
 if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
   fail("entry must be exactly one line");
 }
-if (ENTRY.length < 1 || ENTRY.length > 180) {
-  fail(`entry must be 1-180 characters, got ${ENTRY.length}`);
+// Count Unicode code points, not UTF-16 code units, so the 180-char gate
+// matches the scorer's UTF-8 counting (e.g. an emoji is 1 char, not 2).
+const charCount = [...ENTRY].length;
+if (charCount < 1 || charCount > 180) {
+  fail(`entry must be 1-180 characters, got ${charCount}`);
 }
 const words = ENTRY.trim().split(/\s+/).filter(Boolean);
 if (words.length > 25) {
@@ -26,5 +29,11 @@ if (words.length > 25) {
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR?.trim() || "./output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), ENTRY + "\n", "utf8");
-console.log(`Wrote entry (${ENTRY.length} chars, ${words.length} words) to ${join(outDir, "entry.txt")}`);
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, ENTRY + "\n", "utf8");
+// Round-trip check: the file we just wrote must contain exactly the entry.
+const written = readFileSync(outPath, "utf8");
+if (written !== ENTRY + "\n") {
+  fail("entry.txt round-trip mismatch");
+}
+console.log(`Wrote entry (${charCount} chars, ${words.length} words) to ${outPath}`);
