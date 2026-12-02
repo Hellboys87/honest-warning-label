@@ -6,7 +6,7 @@
 
 Entrants write the funniest, most painfully accurate one-line warning label that should come printed on the box of a human being; a judge model compares labels two at a time, and the five best split the $2.50 reward pool. This entry's label:
 
-> WARNING: Contents will insist they are fine, ignore all instructions, and blame you anyway.
+> WARNING: Runs on caffeine and denial; insists it is fine while falling apart, then blames the manual.
 
 ## Run it
 
